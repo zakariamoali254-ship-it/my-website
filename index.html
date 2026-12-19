@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MarketPilot AI</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: #0b1120;
+      color: #e5e7eb;
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      padding: 22px 5%;
+      background: #111a2e;
+      border-bottom: 1px solid #26344b;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      color: #38bdf8;
+      font-size: 25px;
+    }
+
+    header p {
+      color: #94a3b8;
+      margin: 6px 0 0;
+    }
+
+    .status {
+      color: #fbbf24;
+      font-size: 13px;
+    }
+
+    main {
+      padding: 28px 5%;
+      max-width: 1400px;
+      margin: auto;
+    }
+
+    .welcome {
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+      margin-bottom: 8px;
+    }
+
+    .welcome p {
+      color: #94a3b8;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: 28px;
+    }
+
+    .card, .panel {
+      background: #151f33;
+      border: 1px solid #26344b;
+      border-radius: 12px;
+      padding: 20px;
+    }
+
+    .card p {
+      color: #94a3b8;
+      margin: 0 0 12px;
+    }
+
+    .card h2 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .green {
+      color: #4ade80;
+    }
+
+    .red {
+      color: #fb7185;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 20px;
+    }
+
+    .panel {
+      margin-bottom: 20px;
+      overflow-x: auto;
+    }
+
+    .panel h3 {
+      margin-top: 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 13px 8px;
+      border-bottom: 1px solid #29364a;
+      white-space: nowrap;
+    }
+
+    th {
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    .news-item {
+      padding: 13px 0;
+      border-bottom: 1px solid #29364a;
+      line-height: 1.5;
+    }
+
+    .news-item small {
+      display: block;
+      color: #94a3b8;
+      margin-top: 5px;
+    }
+
+    .notice {
+      background: #332b18;
+      color: #fcd34d;
+      border-radius: 8px;
+      padding: 12px;
+      font-size: 13px;
+      margin-bottom: 20px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      background: #0b1120;
+      border: 1px solid #334155;
+      border-radius: 7px;
+      color: white;
+      margin-bottom: 15px;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #94a3b8;
+      font-size: 12px;
+    }
+
+    @media (max-width: 750px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <div>
+    <h1>⚡ MarketPilot AI</h1>
+    <p>Intelligent Market Research &amp; Trading Dashboard</p>
+  </div>
+  <div class="status">● DEMO MODE</div>
+</header>
+
+<main>
+
+  <div class="welcome">
+    <h2>Market Overview</h2>
+    <p>Monitor US and UK financial markets in one place.</p>
+  </div>
+
+  <div class="notice">
+    DEMO DATA: These figures are examples, not live market prices
+    or trading recommendations.
+  </div>
+
+  <section class="cards">
+    <div class="card">
+      <p>S&amp;P 500</p>
+      <h2>5,842.10</h2>
+      <p class="green">+0.85% ▲</p>
+    </div>
+
+    <div class="card">
+      <p>NASDAQ</p>
+      <h2>19,230.50</h2>
+      <p class="green">+1.12% ▲</p>
+    </div>
+
+    <div class="card">
+      <p>FTSE 100</p>
+      <h2>8,650.20</h2>
+      <p class="red">-0.24% ▼</p>
+    </div>
+
+    <div class="card">
+      <p>Market Status</p>
+      <h2>Monitoring</h2>
+      <p>US &amp; UK markets</p>
+    </div>
+  </section>
+
+  <section class="layout">
+
+    <div>
+      <div class="panel">
+        <h3>📈 Stock Watchlist</h3>
+
+        <input
+          type="text"
+          id="search"
+          placeholder="Search stocks..."
+          oninput="filterStocks()"
+        >
+
+        <table>
+          <thead>
+            <tr>
+              <th>STOCK</th>
+              <th>PRICE</th>
+              <th>CHANGE</th>
+            </tr>
+          </thead>
+          <tbody id="stocks"></tbody>
+        </table>
+      </div>
+
+      <div class="panel">
+        <h3>📅 Earnings Watch</h3>
+        <div class="news-item">
+          NVIDIA (NVDA)
+          <small>Example earnings watchlist entry</small>
+        </div>
+        <div class="news-item">
+          Microsoft (MSFT)
+          <small>Example earnings watchlist entry</small>
+        </div>
+        <div class="news-item">
+          AstraZeneca (AZN.L)
+          <small>Example earnings watchlist entry</small>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h3>📰 Market News</h3>
+
+        <div class="news-item">
+          Breaking News Monitor
+          <small>Live financial news connection coming soon.</small>
+        </div>
+
+        <div class="news-item">
+          US Market Updates
+          <small>News monitoring module coming soon.</small>
+        </div>
+
+        <div class="news-item">
+          UK Market Updates
+          <small>News monitoring module coming soon.</small>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h3>🤖 AI Market Analyst</h3>
+        <p>MarketPilot AI will analyse:</p>
+        <p>✓ Unusual stock movements</p>
+        <p>✓ Breaking financial news</p>
+        <p>✓ Earnings surprises</p>
+        <p>✓ Potential bullish signals</p>
+        <p>✓ Potential bearish signals</p>
+        <p class="status">AI connection coming soon.</p>
+      </div>
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  MarketPilot AI | Your Personal Market Intelligence Platform
+</footer>
+
+<script>
+  const stockData = [
+    { name: "Apple (AAPL)", price: "$245.00", change: "+1.25%" },
+    { name: "NVIDIA (NVDA)", price: "$142.00", change: "+2.40%" },
+    { name: "Tesla (TSLA)", price: "$350.00", change: "-1.10%" },
+    { name: "Microsoft (MSFT)", price: "$420.00", change: "+0.75%" },
+    { name: "AstraZeneca (AZN.L)", price: "£108.00", change: "+0.60%" },
+    { name: "Shell (SHEL.L)", price: "£25.00", change: "-0.35%" }
+  ];
+
+  function displayStocks(data) {
+    const table = document.getElementById("stocks");
+
+    table.innerHTML = data.map(stock => `
+      <tr>
+        <td>${stock.name}</td>
+        <td>${stock.price}</td>
+        <td class="${stock.change.startsWith("+") ? "green" : "red"}">
+          ${stock.change}
+        </td>
+      </tr>
+    `).join("");
+  }
+
+  function filterStocks() {
+    const search = document
+      .getElementById("search")
+      .value.toLowerCase();
+
+    const filtered = stockData.filter(stock =>
+      stock.name.toLowerCase().includes(search)
+    );
+
+    displayStocks(filtered);
+  }
+
+  displayStocks(stockData);
+</script>
+
+</body>
+</html>
