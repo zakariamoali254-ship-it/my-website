@@ -183,7 +183,7 @@
     <h1>⚡ MarketPilot AI</h1>
     <p>Intelligent Market Research &amp; Trading Dashboard</p>
   </div>
-  <div class="status">● DEMO MODE</div>
+  <div class="status" id="mode-status">● CONNECTING</div>
 </header>
 
 <main>
@@ -193,9 +193,8 @@
     <p>Monitor US and UK financial markets in one place.</p>
   </div>
 
-  <div class="notice">
-    DEMO DATA: These figures are examples, not live market prices
-    or trading recommendations.
+  <div class="notice" id="notice">
+    Loading live market data...
   </div>
 
   <section class="cards">
@@ -270,20 +269,7 @@
       <div class="panel">
         <h3>📰 Market News</h3>
 
-        <div class="news-item">
-          Breaking News Monitor
-          <small>Live financial news connection coming soon.</small>
-        </div>
-
-        <div class="news-item">
-          US Market Updates
-          <small>News monitoring module coming soon.</small>
-        </div>
-
-        <div class="news-item">
-          UK Market Updates
-          <small>News monitoring module coming soon.</small>
-        </div>
+        <div id="market-news"></div>
       </div>
 
       <div class="panel">
@@ -307,14 +293,56 @@
 </footer>
 
 <script>
-  const stockData = [
-    { name: "Apple (AAPL)", price: "$245.00", change: "+1.25%" },
-    { name: "NVIDIA (NVDA)", price: "$142.00", change: "+2.40%" },
-    { name: "Tesla (TSLA)", price: "$350.00", change: "-1.10%" },
-    { name: "Microsoft (MSFT)", price: "$420.00", change: "+0.75%" },
-    { name: "AstraZeneca (AZN.L)", price: "£108.00", change: "+0.60%" },
-    { name: "Shell (SHEL.L)", price: "£25.00", change: "-0.35%" }
-  ];
+  let stockData = [];
+
+  async function loadQuotes() {
+    try {
+      const response = await fetch("/api/quotes");
+      if (!response.ok) throw new Error((await response.json()).error);
+
+      stockData = await response.json();
+      stockData = stockData.map(stock => ({
+        ...stock,
+        price: stock.currency === "GBP"
+          ? `£${stock.price.toFixed(2)}`
+          : `$${stock.price.toFixed(2)}`,
+        change: `${stock.change >= 0 ? "+" : ""}${stock.change.toFixed(2)}%`
+      }));
+
+      document.getElementById("mode-status").textContent = "● LIVE DATA";
+      document.getElementById("notice").textContent =
+        "Live Finnhub data — prices may be delayed and are not trading advice.";
+      displayStocks(stockData);
+    } catch (error) {
+      document.getElementById("mode-status").textContent = "● DATA UNAVAILABLE";
+      document.getElementById("notice").textContent =
+        `Unable to load live market data: ${error.message}`;
+    }
+  }
+
+  async function loadNews() {
+    const container = document.getElementById("market-news");
+    try {
+      const response = await fetch("/api/news");
+      if (!response.ok) throw new Error((await response.json()).error);
+
+      const articles = await response.json();
+      container.innerHTML = articles.length
+        ? articles.map(article => `
+          <div class="news-item">
+            <a href="${article.url || "#"}" target="_blank" rel="noopener"
+               style="color:#38bdf8;text-decoration:none">
+              ${article.headline}
+            </a>
+            <small>${article.source}</small>
+          </div>
+        `).join("")
+        : '<div class="news-item">No recent company news found.<small>Try again later.</small></div>';
+    } catch (error) {
+      container.innerHTML =
+        `<div class="news-item">News unavailable<small>${error.message}</small></div>`;
+    }
+  }
 
   function displayStocks(data) {
     const table = document.getElementById("stocks");
@@ -342,7 +370,8 @@
     displayStocks(filtered);
   }
 
-  displayStocks(stockData);
+  loadQuotes();
+  loadNews();
 </script>
 
 </body>
