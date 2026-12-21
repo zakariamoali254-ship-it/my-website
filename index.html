@@ -199,21 +199,21 @@
 
   <section class="cards">
     <div class="card">
-      <p>S&amp;P 500</p>
-      <h2>5,842.10</h2>
-      <p class="green">+0.85% ▲</p>
+      <p id="index-label-0">S&amp;P 500</p>
+      <h2 id="index-price-0">5,842.10</h2>
+      <p id="index-change-0" class="green">+0.85% ▲</p>
     </div>
 
     <div class="card">
-      <p>NASDAQ</p>
-      <h2>19,230.50</h2>
-      <p class="green">+1.12% ▲</p>
+      <p id="index-label-1">NASDAQ</p>
+      <h2 id="index-price-1">19,230.50</h2>
+      <p id="index-change-1" class="green">+1.12% ▲</p>
     </div>
 
     <div class="card">
-      <p>FTSE 100</p>
-      <h2>8,650.20</h2>
-      <p class="red">-0.24% ▼</p>
+      <p id="index-label-2">FTSE 100</p>
+      <h2 id="index-price-2">8,650.20</h2>
+      <p id="index-change-2" class="red">-0.24% ▼</p>
     </div>
 
     <div class="card">
@@ -250,17 +250,8 @@
 
       <div class="panel">
         <h3>📅 Earnings Watch</h3>
-        <div class="news-item">
-          NVIDIA (NVDA)
-          <small>Example earnings watchlist entry</small>
-        </div>
-        <div class="news-item">
-          Microsoft (MSFT)
-          <small>Example earnings watchlist entry</small>
-        </div>
-        <div class="news-item">
-          AstraZeneca (AZN.L)
-          <small>Example earnings watchlist entry</small>
+        <div id="earnings-list">
+          <div class="news-item">Loading earnings watch...</div>
         </div>
       </div>
     </div>
@@ -294,6 +285,65 @@
 
 <script>
   let stockData = [];
+
+  async function loadIndices() {
+    try {
+      const response = await fetch("/api/indices");
+      if (!response.ok) throw new Error((await response.json()).error);
+
+      const indices = await response.json();
+      indices.slice(0, 3).forEach((index, position) => {
+        const price = Number(index.price);
+        const change = Number(index.change);
+
+        document.getElementById(`index-label-${position}`).textContent = index.label;
+        document.getElementById(`index-price-${position}`).textContent =
+          Number.isFinite(price) ? price.toLocaleString(undefined, {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2
+          }) : "Unavailable";
+
+        const changeElement = document.getElementById(`index-change-${position}`);
+        if (Number.isFinite(change)) {
+          const direction = change >= 0 ? "▲" : "▼";
+          changeElement.textContent =
+            `${change >= 0 ? "+" : ""}${change.toFixed(2)}% ${direction}`;
+          changeElement.className = change >= 0 ? "green" : "red";
+        } else {
+          changeElement.textContent = "Change unavailable";
+          changeElement.className = "status";
+        }
+      });
+    } catch (error) {
+      for (let position = 0; position < 3; position += 1) {
+        document.getElementById(`index-price-${position}`).textContent = "Unavailable";
+        document.getElementById(`index-change-${position}`).textContent =
+          error.message;
+        document.getElementById(`index-change-${position}`).className = "status";
+      }
+    }
+  }
+
+  async function loadEarnings() {
+    const container = document.getElementById("earnings-list");
+    try {
+      const response = await fetch("/api/earnings");
+      if (!response.ok) throw new Error((await response.json()).error);
+
+      const earnings = await response.json();
+      container.innerHTML = earnings.length
+        ? earnings.map(item => `
+          <div class="news-item">
+            ${item.name} (${item.date})
+            <small>${item.detail}</small>
+          </div>
+        `).join("")
+        : '<div class="news-item">No earnings scheduled.<small>Try again later.</small></div>';
+    } catch (error) {
+      container.innerHTML =
+        `<div class="news-item">Earnings unavailable<small>${error.message}</small></div>`;
+    }
+  }
 
   async function loadQuotes() {
     try {
@@ -370,6 +420,8 @@
     displayStocks(filtered);
   }
 
+  loadIndices();
+  loadEarnings();
   loadQuotes();
   loadNews();
 </script>
